@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Status App 💖</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #ffe4f1, #ffd1dc);
+    color: #333;
+}
+
+/* контейнер */
+.container {
+    width: 400px;
+    margin: 50px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+/* заголовок */
+h1 {
+    text-align: center;
+    color: #ff4d88;
+}
+
+/* блок пользователя */
+.user-card {
+    background: #fff0f6;
+    padding: 15px;
+    border-radius: 15px;
+    margin-bottom: 15px;
+}
+
+/* инпут */
+input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ff99bb;
+    outline: none;
+    margin-top: 10px;
+}
+
+/* кнопка */
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #ff4d88;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ff1f6a;
+}
+
+/* список */
+#list {
+    margin-top: 20px;
+}
+
+.item {
+    background: #ffe6f0;
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>💖 Status App</h1>
+
+    <div class="user-card">
+        <div><b>Твой статус:</b></div>
+        <div id="myStatus">загрузка...</div>
+
+        <input id="statusInput" placeholder="Введи новый статус">
+        <button onclick="updateStatus()">Обновить 💖</button>
+    </div>
+
+    <div id="list"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDABoW6iyHfctOmoEmq-sUTwc2SV2Ytz5g",
+  authDomain: "raro-9c411.firebaseapp.com",
+  projectId: "raro-9c411",
+  storageBucket: "raro-9c411.firebasestorage.app",
+  messagingSenderId: "789234296213",
+  appId: "1:789234296213:web:98f94b07be8fa42e02029c",
+  measurementId: "G-7KZPND55DW"
+};
+
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// загрузка всех пользователей
+async function loadUsers() {
+    let { data } = await client.from("profiles").select("*");
+
+    let html = "";
+    data.forEach(u => {
+        html += `
+            <div class="item">
+                <b>${u.username}</b><br>
+                💬 ${u.status}
+            </div>
+        `;
+    });
+
+    document.getElementById("list").innerHTML = html;
+
+    let me = data.find(u => u.id === MY_ID);
+    if (me) {
+        document.getElementById("myStatus").innerText = me.status;
+    }
+}
+
+// обновление статуса
+async function updateStatus() {
+    let newStatus = document.getElementById("statusInput").value;
+
+    await client
+        .from("profiles")
+        .update({ status: newStatus })
+        .eq("id", MY_ID);
+
+    loadUsers();
+}
+
+// автообновление
+loadUsers();
+setInterval(loadUsers, 3000);
+</script>
+
+</body>
+</html>
